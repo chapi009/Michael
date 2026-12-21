@@ -1,0 +1,852 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Shaibu Ojonugwa portfolio</title>
+<meta name="claude:search" content="Multi-page personal portfolio website for a network engineer with a Cisco CCNA certification and a BSc in Physics. Pages for home, about, skills, projects, volunteering and contact. Dark, terminal-inspired design with a rotating 3D network globe, a 3D OSI layer stack, flip cards, tilt hover effects and animated page transitions. Also known as a developer or IT portfolio, resume site or personal site.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@600;700;800&display=swap">
+<style>
+/* Concept: the site is a network. Each page is a node on the path ~/home, ~/about and so on.
+   Single committed dark world, "NOC console", in the CV's navy and teal with amber for hubs. */
+:root{
+  --ink:#080D1C; --ink-2:#0D1530; --panel:#111B3A; --panel-2:#16234B; --line:#25356B;
+  --text:#E9EFFC; --muted:#A3B3D6; --cyan:#5FD6E6; --amber:#FFC15E;
+  --display:'Syne',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.65;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(900px 500px at 78% -5%,rgba(95,214,230,.13),transparent 60%),
+    radial-gradient(700px 500px at 5% 40%,rgba(255,193,94,.07),transparent 60%),
+    linear-gradient(rgba(95,214,230,.05) 1px,transparent 1px) 0 0/48px 48px,
+    linear-gradient(90deg,rgba(95,214,230,.05) 1px,transparent 1px) 0 0/48px 48px;
+  -webkit-mask-image:linear-gradient(#000 40%,transparent 100%);mask-image:linear-gradient(#000 40%,transparent 100%)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--mono)}
+.glow{position:fixed;left:0;top:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(95,214,230,.10),transparent 62%);opacity:0;transition:opacity .4s}
+.glow.on{opacity:1}
+.wipe{position:fixed;left:0;top:0;height:3px;width:100%;z-index:60;transform:scaleX(0);transform-origin:left;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--cyan),var(--amber));box-shadow:0 0 18px var(--cyan)}
+.wipe.go{animation:wipe .75s var(--ease)}
+@keyframes wipe{0%{transform:scaleX(0);opacity:1}70%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+
+/* header */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;padding-top:env(safe-area-inset-top,0px);
+  background:rgba(8,13,28,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(37,53,107,.7)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:700;letter-spacing:.01em}
+.mark{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--cyan);color:var(--cyan);font:700 12px var(--mono);
+  box-shadow:0 0 16px rgba(95,214,230,.3),inset 0 0 12px rgba(95,214,230,.12);transition:transform .5s var(--ease)}
+.brand:hover .mark{transform:rotateY(180deg) rotateZ(8deg)}
+.links{display:flex;gap:4px}
+.links a{position:relative;padding:8px 14px;font:500 14px var(--body);color:var(--muted);border-radius:8px;transition:color .25s}
+.links a::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:2px;background:var(--cyan);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.links a:hover{color:var(--text)}
+.links a:hover::after,.links a.on::after{transform:scaleX(1)}
+.links a.on{color:var(--cyan)}
+.menu-btn{display:none;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--panel);border-radius:10px;font:500 14px var(--mono);cursor:pointer}
+@media(max-width:900px){
+  .menu-btn{display:block}
+  .links{position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:12px max(16px,env(safe-area-inset-left,0px)) 18px;background:rgba(8,13,28,.97);border-bottom:1px solid var(--line);
+    transform:translateY(-8px);opacity:0;visibility:hidden;transition:.3s var(--ease)}
+  .links.open{transform:none;opacity:1;visibility:visible}
+  .links a{padding:14px 8px;font-size:16px}
+  .links a::after{left:8px;right:auto;width:36px}
+}
+
+/* pages */
+main{position:relative;z-index:1}
+.page{padding-block:116px 72px;min-height:100vh}
+.page.in{animation:pageIn .8s var(--ease) backwards}
+.page.out{animation:pageOut .26s ease-in forwards}
+@keyframes pageIn{from{opacity:0;transform:perspective(1400px) rotateX(5deg) translateY(30px);filter:blur(6px)}}
+@keyframes pageOut{to{opacity:0;transform:perspective(1400px) rotateY(-7deg) translateZ(-80px) scale(.98);filter:blur(5px)}}
+.page.in .rv{animation:rise .85s var(--ease) backwards;animation-delay:calc(var(--d,0)*80ms + 120ms)}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:500 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--cyan)}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h2.big{font-size:clamp(2.1rem,5vw,3.6rem);line-height:1.04;font-weight:800;letter-spacing:-.015em;margin:14px 0 18px}
+.lede{font-size:clamp(1.02rem,1.6vw,1.2rem);color:var(--muted);max-width:60ch;margin:0}
+.grad{background:linear-gradient(100deg,var(--cyan),#B8F0F7 45%,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+p{margin:0}
+.ph{color:var(--amber)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:12px;font:600 15px var(--body);cursor:pointer;border:1px solid transparent;
+  transform:translate(var(--tx,0),var(--ty,0));transition:transform .25s var(--ease),box-shadow .3s,background .3s,border-color .3s}
+.btn.primary{background:var(--cyan);color:#06101F;box-shadow:0 8px 28px rgba(95,214,230,.28)}
+.btn.primary:hover{box-shadow:0 12px 40px rgba(95,214,230,.5);background:#8DE6F1}
+.btn.ghost{border-color:var(--line);background:rgba(17,27,58,.6);color:var(--text)}
+.btn.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn .arr{transition:transform .3s var(--ease)}
+.btn:hover .arr{transform:translateX(5px)}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+
+/* tilt cards */
+.tilt{position:relative;transform-style:preserve-3d;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  background:linear-gradient(160deg,var(--panel),var(--ink-2));border:1px solid var(--line);border-radius:18px;padding:26px;
+  transition:transform .25s ease-out,border-color .3s,box-shadow .4s}
+.tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(95,214,230,.18),transparent 46%)}
+.tilt:hover{border-color:rgba(95,214,230,.6);box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 40px rgba(95,214,230,.1)}
+.tilt:hover::after{opacity:1}
+.pop{transform:translateZ(26px)}
+.chip{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font:500 12.5px var(--mono);color:var(--muted);background:rgba(17,27,58,.7);transition:.25s var(--ease)}
+.chip:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-3px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(2.8rem,7.4vw,5.6rem);line-height:.98;font-weight:800;letter-spacing:-.025em;margin:18px 0 22px}
+.hero-art{position:relative;aspect-ratio:1/1;width:100%;max-width:560px;justify-self:end}
+#globe{width:100%;height:100%;display:block}
+.float-badge{position:absolute;right:2%;top:6%;display:grid;gap:2px;padding:14px 18px;border:1px solid var(--cyan);border-radius:14px;background:rgba(8,13,28,.82);
+  box-shadow:0 0 30px rgba(95,214,230,.25);animation:bob 5s ease-in-out infinite;transform:perspective(600px) rotateY(-14deg) rotateX(6deg)}
+.float-badge b{font:800 22px var(--display);color:var(--cyan);letter-spacing:.06em}
+.float-badge span{font:500 11px var(--mono);color:var(--muted)}
+@keyframes bob{50%{translate:0 -12px}}
+.term{margin-top:34px;max-width:520px;border:1px solid var(--line);border-radius:14px;background:rgba(6,10,22,.85);overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.term-bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--line);font:500 12px var(--mono);color:var(--muted)}
+.term-bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.term-bar i:first-child{background:#FF6B6B}.term-bar i:nth-child(2){background:var(--amber)}.term-bar i:nth-child(3){background:#52D68A}
+.term-bar span{margin-left:8px}
+.term-body{padding:14px 16px 16px;font:400 13px/1.75 var(--mono)}
+.term-body .c b{color:var(--cyan);font-weight:700;margin-right:8px}
+.cmd{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;width:calc(var(--n)*1ch);animation:type .8s steps(var(--n),end) backwards;animation-delay:var(--d)}
+@keyframes type{from{width:0}}
+.o{color:var(--muted);overflow-wrap:anywhere;animation:fade .5s backwards;animation-delay:var(--d)}
+@keyframes fade{from{opacity:0}}
+.caret{display:inline-block;width:8px;height:15px;background:var(--cyan);vertical-align:-2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.ticker{margin-top:64px;overflow:hidden;border-block:1px solid var(--line);padding-block:14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ticker-track{display:flex;width:max-content;animation:scroll 34s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.ticker span{padding:0 26px;font:500 14px var(--mono);color:var(--muted);white-space:nowrap;transition:color .25s}
+.ticker span::before{content:"◆";color:var(--amber);margin-right:26px;font-size:9px;vertical-align:2px}
+.ticker span:hover{color:var(--cyan)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:64px}
+.cards3 .tilt{display:flex;flex-direction:column;gap:12px;min-height:230px}
+.cards3 h3{font-size:1.45rem;font-weight:700}
+.cards3 p{color:var(--muted);font-size:15px}
+.cards3 .go{margin-top:auto;font:500 13px var(--mono);color:var(--cyan)}
+.node-ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(95,214,230,.08)}
+
+/* about */
+.about-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:44px;align-items:start;margin-top:34px}
+.portrait{aspect-ratio:4/5;display:grid;place-items:center;text-align:center;padding:20px;border-radius:14px;border:1px dashed var(--line);
+  background:repeating-linear-gradient(135deg,rgba(95,214,230,.05) 0 10px,transparent 10px 20px);color:var(--muted);font:500 13px var(--mono)}
+.portrait b{display:block;font:800 clamp(3rem,8vw,4.6rem) var(--display);color:var(--cyan);letter-spacing:-.02em;margin-bottom:8px}
+.facts{display:grid;gap:10px;margin-top:20px;font-size:14.5px}
+.facts div{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding-bottom:9px}
+.facts dt{color:var(--muted);font-family:var(--mono);font-size:12.5px;margin:0}
+.facts dd{margin:0;text-align:right}
+.story{display:grid;gap:18px;font-size:17px;color:#CBD7F0}
+.story strong{color:var(--text)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+.how .tilt{padding:22px}
+.how h3{font-size:1.15rem;margin-bottom:6px}
+.how p{color:var(--muted);font-size:14.5px}
+.tl{position:relative;margin-top:60px;padding-left:34px;display:grid;gap:26px}
+.tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--cyan),var(--line))}
+.tl-item{position:relative}
+.tl-item::before{content:"";position:absolute;left:-34px;top:6px;width:18px;height:18px;border-radius:50%;background:var(--ink);border:2px solid var(--cyan);box-shadow:0 0 14px rgba(95,214,230,.5);transition:transform .3s var(--ease),background .3s}
+.tl-item:hover::before{transform:scale(1.35);background:var(--cyan)}
+.tl-item time{font:500 12.5px var(--mono);color:var(--amber)}
+.tl-item h3{font-size:1.2rem;margin:2px 0}
+.tl-item p{color:var(--muted);font-size:15px}
+.sub{font:700 1.5rem var(--display);margin-top:60px}
+
+/* skills */
+.skills-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:center;margin-top:20px}
+.scene{height:560px;perspective:1500px;display:grid;place-items:center;overflow:visible}
+.stack{position:relative;width:290px;height:84px;transform-style:preserve-3d;transform:translateY(120px) rotateX(58deg) rotateZ(-36deg);--gap:48px;transition:transform .6s var(--ease)}
+.scene:hover .stack{--gap:60px}
+.layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:rgba(17,27,58,.97);cursor:pointer;--x:0px;
+  font:700 14px var(--display);letter-spacing:.02em;text-align:left;transform:translateZ(calc(var(--i)*var(--gap) + var(--x)));transition:transform .5s var(--ease),background .3s,border-color .3s,box-shadow .3s}
+.layer small{font:500 11px var(--mono);color:var(--muted)}
+.layer:hover,.layer.on{border-color:var(--cyan);background:rgba(24,58,98,.98);box-shadow:0 0 28px rgba(95,214,230,.45)}
+.layer.on small{color:var(--cyan)}
+.detail{min-height:300px;display:flex;flex-direction:column;gap:14px}
+.detail h3{font-size:1.9rem;font-weight:800}
+.detail .n{font:500 13px var(--mono);color:var(--amber)}
+.detail p{color:var(--muted)}
+.hint{font:400 12.5px var(--mono);color:var(--muted);margin-top:14px}
+.domains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.domains .tilt{padding:18px 20px;font-weight:600;font-size:15px;display:flex;gap:10px;align-items:center}
+.domains .tilt span{font:500 12px var(--mono);color:var(--cyan)}
+.toolrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.tool{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:500;transition:.3s var(--ease)}
+.tool:hover{transform:translateY(-5px) rotateX(10deg);border-color:var(--amber);box-shadow:0 14px 30px rgba(255,193,94,.15);color:var(--amber)}
+
+/* projects */
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 30px}
+.filter{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font:500 13.5px var(--mono);cursor:pointer;transition:.25s var(--ease)}
+.filter:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.filter[aria-pressed="true"]{background:var(--cyan);color:#06101F;border-color:var(--cyan)}
+.proj-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.flip{perspective:1200px;height:340px}
+.flip.show{animation:rise .6s var(--ease) backwards}
+.flip.gone{display:none}
+.flip-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .85s var(--ease)}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,var(--panel),var(--ink-2));
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.face.back{transform:rotateY(180deg);background:linear-gradient(160deg,#143056,var(--ink-2));border-color:var(--cyan)}
+.face h3{font-size:1.35rem;font-weight:700;line-height:1.2}
+.face p,.face li{color:var(--muted);font-size:14.5px}
+.face ul{margin:0;padding-left:18px;display:grid;gap:8px}
+.face .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.flipbtn{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:rgba(8,13,28,.6);font:500 12.5px var(--mono);cursor:pointer;transition:.25s}
+.flipbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.flip.is-flipped .flip-in{transform:rotateY(180deg)}
+.flip:focus-within .flip-in{transform:rotateY(180deg)}
+@media(hover:hover){.flip:hover .flip-in{transform:rotateY(180deg)}}
+.pnum{font:500 12px var(--mono);color:var(--amber)}
+
+/* volunteering */
+.vol{display:grid;gap:26px;margin-top:40px;position:relative;padding-left:44px}
+.vol::before{content:"";position:absolute;left:11px;top:0;bottom:0;width:2px;background:linear-gradient(var(--amber),var(--cyan),var(--line))}
+.vol-item{position:relative}
+.vol-item::before{content:"";position:absolute;left:-43px;top:28px;width:22px;height:22px;border-radius:50%;background:var(--ink);border:2px solid var(--amber);box-shadow:0 0 18px rgba(255,193,94,.5)}
+.vol-item .tilt{display:grid;gap:10px}
+.vol-item time{font:500 12.5px var(--mono);color:var(--amber)}
+.vol-item h3{font-size:1.45rem}
+.vol-item .org{color:var(--cyan);font-weight:600}
+.vol-item p{color:var(--muted)}
+.lessons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}
+.lessons .tilt{padding:22px}
+.lessons h3{font-size:1.15rem;margin-bottom:6px}
+.lessons p{color:var(--muted);font-size:14.5px}
+
+/* contact */
+.contact-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:34px;align-items:start}
+.reach{display:grid;gap:12px}
+.reach-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);transition:.3s var(--ease)}
+.reach-row:hover{border-color:var(--cyan);transform:translateX(6px)}
+.reach-row small{display:block;font:500 11.5px var(--mono);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.reach-row span.v{overflow-wrap:anywhere}
+.copy{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:rgba(8,13,28,.6);font:500 12.5px var(--mono);cursor:pointer;transition:.25s}
+.copy:hover{border-color:var(--cyan);color:var(--cyan)}
+form.compose{display:grid;gap:14px}
+label{display:grid;gap:6px;font:500 13px var(--mono);color:var(--muted)}
+input,textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(6,10,22,.8);color:var(--text);font:400 15px var(--body);transition:border-color .25s,box-shadow .25s}
+textarea{min-height:140px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(95,214,230,.2)}
+.status{min-height:22px;font:500 13px var(--mono);color:var(--cyan)}
+.ping{margin-top:34px}
+.ping .term-body{min-height:136px}
+footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-block:28px 40px;color:var(--muted);font:400 13px var(--mono)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+@media(max-width:960px){
+  .hero,.about-grid,.skills-grid,.contact-grid{grid-template-columns:minmax(0,1fr)}
+  .hero-art{justify-self:center;max-width:420px}
+  .cards3,.how,.lessons,.domains{grid-template-columns:minmax(0,1fr)}
+  .proj-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .portrait{aspect-ratio:16/9}
+}
+@media(max-width:640px){
+  .proj-grid{grid-template-columns:minmax(0,1fr)}
+  .scene{height:470px}
+  .stack{transform:translateY(90px) rotateX(58deg) rotateZ(-36deg) scale(.8)}
+  .page{padding-block:96px 56px}
+  .vol{padding-left:36px}.vol-item::before{left:-35px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .ticker{overflow-x:auto}
+}
+</style>
+
+<div class="glow" id="glow"></div>
+<div class="wipe" id="wipe"></div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="Shaibu Ojonugwa, home"><span class="mark">SMO</span><span>Shaibu Ojonugwa</span></a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="links">Menu</button>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="#home" data-route="home">Home</a>
+      <a href="#about" data-route="about">About</a>
+      <a href="#skills" data-route="skills">Skills</a>
+      <a href="#projects" data-route="projects">Projects</a>
+      <a href="#volunteering" data-route="volunteering">Volunteering</a>
+      <a href="#contact" data-route="contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- HOME -->
+<section class="page in" id="page-home">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <p class="eyebrow rv" style="--d:0">~/home · Cisco CCNA</p>
+        <h1 class="rv" style="--d:1">Shaibu Michael <span class="grad">Ojonugwa</span></h1>
+        <p class="lede rv" style="--d:2">Network engineer. I build, secure and troubleshoot networks that stay up and stay easy to understand. My BSc in Physics taught me to reason from first principles, and networking is where I use it every day.</p>
+        <div class="cta rv" style="--d:3">
+          <a class="btn primary" data-magnet href="#projects">View my projects <span class="arr">→</span></a>
+          <a class="btn ghost" data-magnet href="#contact">Get in touch</a>
+        </div>
+        <div class="term rv" style="--d:4" role="group" aria-label="Terminal summary of Shaibu's profile">
+          <div class="term-bar"><i></i><i></i><i></i><span>shaibu@noc: ~</span></div>
+          <div class="term-body">
+            <p class="c"><b>$</b><span class="cmd" style="--n:6;--d:.9s">whoami</span></p>
+            <p class="o" style="--d:1.8s">Shaibu Michael Ojonugwa</p>
+            <p class="c"><b>$</b><span class="cmd" style="--n:11;--d:2.2s">cert --list</span></p>
+            <p class="o" style="--d:3.2s">CCNA · Cisco Certified Network Associate</p>
+            <p class="c"><b>$</b><span class="cmd" style="--n:9;--d:3.6s">education</span></p>
+            <p class="o" style="--d:4.5s">BSc Physics · University of Abuja</p>
+            <p class="c"><b>$</b><span class="cmd" style="--n:5;--d:4.9s">focus</span></p>
+            <p class="o" style="--d:5.6s">routing · switching · security <span class="caret"></span></p>
+          </div>
+        </div>
+      </div>
+      <div class="hero-art rv" style="--d:2" id="heroArt">
+        <canvas id="globe" aria-hidden="true"></canvas>
+        <div class="float-badge" aria-hidden="true"><b>CCNA</b><span>Cisco certified</span></div>
+      </div>
+    </div>
+
+    <div class="ticker rv" style="--d:5" aria-label="Technologies I work with">
+      <div class="ticker-track">
+        <div style="display:flex">
+          <span>OSPF</span><span>VLANs</span><span>Spanning Tree</span><span>EtherChannel</span><span>NAT</span><span>ACLs</span><span>DHCP</span><span>DNS</span><span>IPv6</span><span>SSH</span><span>Cisco IOS</span><span>Wireshark</span><span>Packet Tracer</span><span>GNS3</span>
+        </div>
+        <div style="display:flex" aria-hidden="true">
+          <span>OSPF</span><span>VLANs</span><span>Spanning Tree</span><span>EtherChannel</span><span>NAT</span><span>ACLs</span><span>DHCP</span><span>DNS</span><span>IPv6</span><span>SSH</span><span>Cisco IOS</span><span>Wireshark</span><span>Packet Tracer</span><span>GNS3</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards3">
+      <a class="tilt rv" data-tilt="7" href="#skills" style="--d:6">
+        <div class="node-ico pop"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5FD6E6" stroke-width="1.7" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></div>
+        <h3 class="pop">Skills</h3>
+        <p class="pop">Seven layers of the OSI model, explored in 3D, with what I can do at each one.</p>
+        <span class="go pop">cd ~/skills →</span>
+      </a>
+      <a class="tilt rv" data-tilt="7" href="#projects" style="--d:7">
+        <div class="node-ico pop"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5FD6E6" stroke-width="1.7" aria-hidden="true"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7 7l4 9M17 7l-4 9M7.2 6h9.6"/></svg></div>
+        <h3 class="pop">Projects</h3>
+        <p class="pop">Network designs, labs and builds. Flip each card to see what I did.</p>
+        <span class="go pop">cd ~/projects →</span>
+      </a>
+      <a class="tilt rv" data-tilt="7" href="#volunteering" style="--d:8">
+        <div class="node-ico pop"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFC15E" stroke-width="1.7" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10Z"/></svg></div>
+        <h3 class="pop">Volunteering</h3>
+        <p class="pop">The time I give to communities, and what it has taught me.</p>
+        <span class="go pop">cd ~/volunteering →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="page" id="page-about" hidden>
+  <div class="wrap">
+    <p class="eyebrow rv" style="--d:0">~/about</p>
+    <h2 class="big rv" style="--d:1">From physics to <span class="grad">packets</span>.</h2>
+    <div class="about-grid">
+      <div class="rv" style="--d:2">
+        <div class="tilt" data-tilt="6">
+          <div class="portrait pop" data-picture-slot><div><b>SMO</b>Add your photo here</div></div>
+          <dl class="facts pop">
+            <div><dt>Name</dt><dd>Shaibu Michael Ojonugwa</dd></div>
+            <div><dt>Role</dt><dd>Network engineer</dd></div>
+            <div><dt>Certified</dt><dd>Cisco CCNA</dd></div>
+            <div><dt>Degree</dt><dd>BSc Physics, University of Abuja</dd></div>
+            <div><dt>Based in</dt><dd>Abuja, Nigeria</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="story rv" style="--d:3">
+        <p>I am a Cisco-certified network engineer who studied <strong>Physics at the University of Abuja</strong>. That background shapes how I work: I measure before I guess, I break a problem into layers, and I trust evidence over hunches.</p>
+        <p>Day to day that means <strong>designing and configuring LAN and WAN infrastructure</strong>, segmenting networks with VLANs, routing with OSPF, and locking devices down with ACLs, port security and SSH. When something fails, I work from the physical layer upward and write down what I find, so the fix lasts and the next engineer can follow it.</p>
+        <p><span class="ph">[Add two or three sentences in your own voice: what drew you to networking, and the kind of team or problem you want to work on next.]</span></p>
+      </div>
+    </div>
+
+    <div class="how">
+      <div class="tilt rv" data-tilt="8" style="--d:4"><h3 class="pop">Start at layer one</h3><p class="pop">Cables, links and interface counters first. Most outages have a simple cause.</p></div>
+      <div class="tilt rv" data-tilt="8" style="--d:5"><h3 class="pop">Segment and secure</h3><p class="pop">Separate what should be separate. Least access by default, then open what is needed.</p></div>
+      <div class="tilt rv" data-tilt="8" style="--d:6"><h3 class="pop">Document everything</h3><p class="pop">Diagrams, addressing plans and change notes, so the network can be understood by someone else.</p></div>
+    </div>
+
+    <h3 class="sub rv" style="--d:7">Path so far</h3>
+    <div class="tl">
+      <div class="tl-item rv" style="--d:8"><time><span class="ph">[YYYY – YYYY]</span></time><h3>BSc Physics</h3><p>University of Abuja, Nigeria</p></div>
+      <div class="tl-item rv" style="--d:9"><time><span class="ph">[YEAR]</span></time><h3>Cisco Certified Network Associate (CCNA)</h3><p>Cisco Systems. Network fundamentals, access, IP connectivity, IP services, security and automation.</p></div>
+      <div class="tl-item rv" style="--d:10"><time><span class="ph">[Mon YYYY] – Present</span></time><h3><span class="ph">[Job title]</span></h3><p><span class="ph">[Company], [City]. One line on what you own and the scale of the network.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="page" id="page-skills" hidden>
+  <div class="wrap">
+    <p class="eyebrow rv" style="--d:0">~/skills</p>
+    <h2 class="big rv" style="--d:1">Seven layers. <span class="grad">One mindset.</span></h2>
+    <p class="lede rv" style="--d:2">Troubleshooting makes sense when you know which layer you are standing on. Pick a layer to see what I work with there.</p>
+    <div class="skills-grid">
+      <div class="scene rv" style="--d:3" aria-label="Interactive 3D stack of the seven OSI layers">
+        <div class="stack" id="stack"></div>
+      </div>
+      <div class="rv" style="--d:4">
+        <div class="tilt detail" data-tilt="4" id="detail" aria-live="polite"></div>
+        <p class="hint">Hover the stack to pull the layers apart. Click or focus a layer to read it.</p>
+      </div>
+    </div>
+
+    <h3 class="sub rv" style="--d:5">CCNA exam domains</h3>
+    <div class="domains">
+      <div class="tilt rv" data-tilt="9" style="--d:6"><span>01</span> Network fundamentals</div>
+      <div class="tilt rv" data-tilt="9" style="--d:6"><span>02</span> Network access</div>
+      <div class="tilt rv" data-tilt="9" style="--d:7"><span>03</span> IP connectivity</div>
+      <div class="tilt rv" data-tilt="9" style="--d:7"><span>04</span> IP services</div>
+      <div class="tilt rv" data-tilt="9" style="--d:8"><span>05</span> Security fundamentals</div>
+      <div class="tilt rv" data-tilt="9" style="--d:8"><span>06</span> Automation and programmability</div>
+    </div>
+
+    <h3 class="sub rv" style="--d:9">Tools I use</h3>
+    <div class="toolrow rv" style="--d:10">
+      <span class="tool">Cisco IOS CLI</span><span class="tool">Packet Tracer</span><span class="tool">GNS3</span><span class="tool">Wireshark</span><span class="tool">PuTTY</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="page" id="page-projects" hidden>
+  <div class="wrap">
+    <p class="eyebrow rv" style="--d:0">~/projects</p>
+    <h2 class="big rv" style="--d:1">Things I have <span class="grad">built</span>.</h2>
+    <p class="lede rv" style="--d:2">Hover or tap a card to flip it. Replace the bracketed text with your real projects.</p>
+    <div class="filters rv" style="--d:3" role="group" aria-label="Filter projects">
+      <button class="filter" data-filter="all" aria-pressed="true">All</button>
+      <button class="filter" data-filter="routing" aria-pressed="false">Routing</button>
+      <button class="filter" data-filter="switching" aria-pressed="false">Switching</button>
+      <button class="filter" data-filter="security" aria-pressed="false">Security</button>
+    </div>
+    <div class="proj-grid" id="projGrid">
+
+      <article class="flip rv" data-tags="routing switching" style="--d:4">
+        <div class="flip-in">
+          <div class="face front">
+            <span class="pnum">PROJECT 1</span>
+            <h3 class="ph">[Multi-site campus network]</h3>
+            <p class="ph">[Designed and simulated a VLAN-segmented network with OSPF, DHCP and inter-VLAN routing.]</p>
+            <div class="chips"><span class="chip">OSPF</span><span class="chip">VLANs</span><span class="chip">DHCP</span></div>
+            <div class="foot"><span class="mono" style="font-size:12px;color:var(--muted)">Packet Tracer</span><button class="flipbtn" aria-pressed="false">Details ↻</button></div>
+          </div>
+          <div class="face back">
+            <span class="pnum">WHAT I DID</span>
+            <ul><li class="ph">[Planned the IP addressing and VLAN scheme]</li><li class="ph">[Configured routing between sites]</li><li class="ph">[Tested failover and documented the result]</li></ul>
+            <div class="foot"><span class="mono" style="font-size:12px;color:var(--muted)">Outcome: <span class="ph">[result]</span></span><button class="flipbtn" aria-pressed="true">Back ↻</button></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="flip rv" data-tags="security routing" style="--d:5">
+        <div class="flip-in">
+          <div class="face front">
+            <span class="pnum">PROJECT 2</span>
+            <h3 class="ph">[Secure branch office]</h3>
+            <p class="ph">[Planned addressing, NAT and device hardening for a small branch.]</p>
+            <div class="chips"><span class="chip">ACLs</span><span class="chip">NAT</span><span class="chip">SSH</span></div>
+            <div class="foot"><span class="mono" style="font-size:12px;color:var(--muted)">Cisco IOS</span><button class="flipbtn" aria-pressed="false">Details ↻</button></div>
+          </div>
+          <div class="face back">
+            <span class="pnum">WHAT I DID</span>
+            <ul><li class="ph">[Wrote ACLs to limit access between zones]</li><li class="ph">[Enabled SSH and removed Telnet]</li><li class="ph">[Set up NAT for outbound traffic]</li></ul>
+            <div class="foot"><span class="mono" style="font-size:12px;color:var(--muted)">Outcome: <span class="ph">[result]</span></span><button class="flipbtn" aria-pressed="true">Back ↻</button></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="flip rv" data-tags="switching security" style="--d:6">
+        <div class="flip-in">
+          <div class="face front">
+            <span class="pnum">PROJECT 3</span>
+            <h3 class="ph">[Switching and redundancy lab]</h3>
+            <p class="ph">[Built a redundant layer 2 design with Spanning Tree, EtherChannel and port security.]</p>
+            <div class="chips"><span class="chip">STP</span><span class="chip">EtherChannel</span><span class="chip">Port security</span></div>
+            <div class="foot"><span class="mono" style="font-size:12px;color:var(--muted)">GNS3</span><button class="flipbtn" aria-pressed="false">Details ↻</button></div>
+          </div>
+          <div class="face back">
+            <span class="pnum">WHAT I DID</span>
+            <ul><li class="ph">[Bundled links with EtherChannel]</li><li class="ph">[Tuned the Spanning Tree root and priorities]</li><li class="ph">[Restricted switch ports by MAC address]</li></ul>
+            <div class="foot"><span class="mono" style="font-size:12px;color:var(--muted)">Outcome: <span class="ph">[result]</span></span><button class="flipbtn" aria-pressed="true">Back ↻</button></div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- VOLUNTEERING -->
+<section class="page" id="page-volunteering" hidden>
+  <div class="wrap">
+    <p class="eyebrow rv" style="--d:0">~/volunteering</p>
+    <h2 class="big rv" style="--d:1">Giving time, <span class="grad">sharing skills</span>.</h2>
+    <p class="lede rv" style="--d:2">Technology matters most when people can use it. This is where I keep the time I give to communities and causes.</p>
+    <div class="vol">
+      <div class="vol-item rv" style="--d:3"><div class="tilt" data-tilt="5">
+        <time class="pop"><span class="ph">[Mon YYYY] – [Mon YYYY]</span></time>
+        <h3 class="pop"><span class="ph">[Volunteer role]</span></h3>
+        <div class="org pop"><span class="ph">[Organisation name]</span></div>
+        <p class="pop ph">[Describe what you did and who it helped. For example: set up and maintained Wi-Fi and cabling for a community training day.]</p>
+        <div class="chips pop"><span class="chip">[Tech support]</span><span class="chip">[Community]</span></div>
+      </div></div>
+      <div class="vol-item rv" style="--d:4"><div class="tilt" data-tilt="5">
+        <time class="pop"><span class="ph">[Mon YYYY] – [Mon YYYY]</span></time>
+        <h3 class="pop"><span class="ph">[Volunteer role]</span></h3>
+        <div class="org pop"><span class="ph">[Organisation name]</span></div>
+        <p class="pop ph">[For example: taught basic networking or digital skills to students or young people.]</p>
+        <div class="chips pop"><span class="chip">[Teaching]</span><span class="chip">[Mentoring]</span></div>
+      </div></div>
+      <div class="vol-item rv" style="--d:5"><div class="tilt" data-tilt="5">
+        <time class="pop"><span class="ph">[Mon YYYY] – [Mon YYYY]</span></time>
+        <h3 class="pop"><span class="ph">[Volunteer role]</span></h3>
+        <div class="org pop"><span class="ph">[Organisation name]</span></div>
+        <p class="pop ph">[Add another experience: an NGO, a church or mosque, a school, an event team or a campus group.]</p>
+        <div class="chips pop"><span class="chip">[Teamwork]</span><span class="chip">[Events]</span></div>
+      </div></div>
+    </div>
+
+    <h3 class="sub rv" style="--d:6">What it has taught me</h3>
+    <div class="lessons">
+      <div class="tilt rv" data-tilt="8" style="--d:7"><h3 class="pop">Explain it clearly</h3><p class="pop">If someone cannot use what I set up, I have not finished the job.</p></div>
+      <div class="tilt rv" data-tilt="8" style="--d:8"><h3 class="pop">Be dependable</h3><p class="pop">People plan around volunteers. Showing up prepared is part of the work.</p></div>
+      <div class="tilt rv" data-tilt="8" style="--d:9"><h3 class="pop">Leave it better</h3><p class="pop">Fix the cause, tidy the cabling, and hand over notes the next person can use.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="page" id="page-contact" hidden>
+  <div class="wrap">
+    <p class="eyebrow rv" style="--d:0">~/contact</p>
+    <h2 class="big rv" style="--d:1">Let us <span class="grad">connect</span>.</h2>
+    <p class="lede rv" style="--d:2">Hiring, collaborating or just talking networks? Copy my details, or write a message below and copy it into your email.</p>
+    <div class="contact-grid">
+      <div class="reach rv" style="--d:3">
+        <div class="reach-row"><div><small>Email</small><span class="v" id="v-email">michaelchapi93@gmail.com</span></div><button class="copy" data-copy="v-email">Copy</button></div>
+        <div class="reach-row"><div><small>Phone</small><span class="v" id="v-phone">08155706526</span></div><button class="copy" data-copy="v-phone">Copy</button></div>
+        <div class="reach-row"><div><small>LinkedIn</small><span class="v ph" id="v-in">linkedin.com/in/[your-handle]</span></div><button class="copy" data-copy="v-in">Copy</button></div>
+        <div class="reach-row"><div><small>Location</small><span class="v">Abuja, Nigeria</span></div></div>
+      </div>
+      <div class="tilt rv" data-tilt="4" style="--d:4">
+        <form class="compose" id="compose" novalidate>
+          <label for="f-name">Your name<input id="f-name" name="name" autocomplete="name" placeholder="Ada Okafor"></label>
+          <label for="f-email">Your email<input id="f-email" name="email" type="email" autocomplete="email" placeholder="ada@company.com"></label>
+          <label for="f-msg">Message<textarea id="f-msg" name="msg" placeholder="Hi Shaibu, we have a network engineer role..."></textarea></label>
+          <button class="btn primary" type="submit" data-magnet>Copy message <span class="arr">→</span></button>
+          <p class="status" id="status" role="status"></p>
+        </form>
+      </div>
+    </div>
+
+    <div class="term ping rv" style="--d:5" role="group" aria-label="Playful ping terminal">
+      <div class="term-bar"><i></i><i></i><i></i><span>shaibu@noc: ~ (simulated)</span></div>
+      <div class="term-body" id="pingOut"><p class="o">Press the button to ping me.</p></div>
+      <div style="padding:0 16px 16px"><button class="btn ghost" id="pingBtn" type="button">Run ping</button></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap"><span>© 2026 Shaibu Michael Ojonugwa</span><span>Network engineer · CCNA · BSc Physics</span></div>
+</footer>
+
+<script>
+(function(){
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(pointer: fine)').matches;
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('.links a'));
+  var wipe = document.getElementById('wipe');
+  var menuBtn = document.getElementById('menuBtn');
+  var navLinks = document.getElementById('links');
+  var current = document.getElementById('page-home');
+  var timer = null;
+  var globe = { start: function(){}, stop: function(){} };
+
+  function routeName(){
+    var h = (location.hash || '').replace('#','');
+    return document.getElementById('page-' + h) ? h : 'home';
+  }
+  function setNav(name){
+    links.forEach(function(a){ a.classList.toggle('on', a.dataset.route === name); if(a.dataset.route === name){ a.setAttribute('aria-current','page'); } else { a.removeAttribute('aria-current'); } });
+  }
+  function swap(name){
+    var next = document.getElementById('page-' + name);
+    pages.forEach(function(p){ p.hidden = p !== next; p.classList.remove('in','out'); });
+    void next.offsetWidth;
+    next.classList.add('in');
+    current = next;
+    window.scrollTo(0,0);
+    setNav(name);
+    if(name === 'home'){ globe.start(); } else { globe.stop(); }
+  }
+  function show(name, first){
+    var next = document.getElementById('page-' + name);
+    if(next === current && !first){ return; }
+    navLinks.classList.remove('open'); menuBtn.setAttribute('aria-expanded','false');
+    clearTimeout(timer);
+    if(first || reduced){ swap(name); return; }
+    wipe.classList.remove('go'); void wipe.offsetWidth; wipe.classList.add('go');
+    current.classList.add('out');
+    timer = setTimeout(function(){ swap(name); }, 260);
+  }
+  window.addEventListener('hashchange', function(){ show(routeName(), false); });
+  menuBtn.addEventListener('click', function(){
+    var open = navLinks.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  /* ---------- 3D network globe ---------- */
+  (function(){
+    var cv = document.getElementById('globe');
+    var ctx = cv.getContext('2d');
+    var W = 0, H = 0, raf = 0, running = false;
+    var N = 70, pts = [], links2 = [], packets = [];
+    var ay = 0.6, ax = 0.35, tx = 0, ty = 0, ox = 0, oy = 0, last = 0, spawn = 0;
+    var i, j;
+    for(i = 0; i < N; i++){
+      var y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), th = i * 2.399963;
+      pts.push({ x: Math.cos(th) * r, y: y, z: Math.sin(th) * r, hub: i % 9 === 0, sx: 0, sy: 0, sz: 0, s: 1 });
+    }
+    for(i = 0; i < N; i++){ for(j = i + 1; j < N; j++){
+      var dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y, dz = pts[i].z - pts[j].z;
+      if(Math.sqrt(dx*dx + dy*dy + dz*dz) < 0.6){ links2.push([i, j]); }
+    } }
+    function size(){
+      var rect = cv.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = rect.width; H = rect.height;
+      if(!W || !H){ return; }
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function proj(){
+      var ca = Math.cos(ay + ox), sa = Math.sin(ay + ox), cx = Math.cos(ax + oy), sx = Math.sin(ax + oy);
+      var R = Math.min(W, H) * 0.36, d = 3.2, k;
+      for(k = 0; k < N; k++){
+        var p = pts[k];
+        var x1 = p.x * ca + p.z * sa, z1 = -p.x * sa + p.z * ca;
+        var y2 = p.y * cx - z1 * sx, z2 = p.y * sx + z1 * cx;
+        var s = d / (d - z2);
+        p.sx = W / 2 + x1 * R * s; p.sy = H / 2 + y2 * R * s; p.sz = z2; p.s = s;
+      }
+    }
+    function draw(){
+      ctx.clearRect(0, 0, W, H);
+      var cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.36, k;
+      var g = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.25);
+      g.addColorStop(0, 'rgba(95,214,230,0.10)'); g.addColorStop(1, 'rgba(95,214,230,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.25, 0, 6.2832); ctx.fill();
+      ctx.strokeStyle = 'rgba(95,214,230,0.16)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R * 1.04, 0, 6.2832); ctx.stroke();
+      for(k = 0; k < links2.length; k++){
+        var a = pts[links2[k][0]], b = pts[links2[k][1]];
+        var depth = ((a.sz + b.sz) / 2 + 1) / 2;
+        ctx.strokeStyle = 'rgba(95,214,230,' + (0.05 + 0.34 * depth).toFixed(3) + ')';
+        ctx.lineWidth = 0.6 + depth * 0.9;
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      }
+      for(k = 0; k < packets.length; k++){
+        var pk = packets[k], l = links2[pk.l];
+        var pa = pts[pk.dir ? l[0] : l[1]], pb = pts[pk.dir ? l[1] : l[0]];
+        var px = pa.sx + (pb.sx - pa.sx) * pk.t, py = pa.sy + (pb.sy - pa.sy) * pk.t;
+        ctx.fillStyle = 'rgba(255,193,94,0.95)'; ctx.shadowColor = '#FFC15E'; ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.arc(px, py, 2.6, 0, 6.2832); ctx.fill(); ctx.shadowBlur = 0;
+      }
+      var order = pts.slice().sort(function(m, n){ return m.sz - n.sz; });
+      for(k = 0; k < order.length; k++){
+        var p = order[k], dp = (p.sz + 1) / 2;
+        var rad = (p.hub ? 4.2 : 2.2) * p.s * (0.7 + dp * 0.6);
+        if(p.hub){ ctx.shadowColor = '#FFC15E'; ctx.shadowBlur = 16; ctx.fillStyle = 'rgba(255,193,94,' + (0.5 + 0.5 * dp).toFixed(2) + ')'; }
+        else { ctx.shadowColor = '#5FD6E6'; ctx.shadowBlur = 8 * dp; ctx.fillStyle = 'rgba(160,236,244,' + (0.3 + 0.7 * dp).toFixed(2) + ')'; }
+        ctx.beginPath(); ctx.arc(p.sx, p.sy, rad, 0, 6.2832); ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+    }
+    function frame(t){
+      if(!running){ return; }
+      var dt = Math.min((t - last) / 1000, 0.05); last = t;
+      ay += dt * 0.22;
+      ox += (tx - ox) * 0.06; oy += (ty - oy) * 0.06;
+      spawn -= dt;
+      if(spawn <= 0){ spawn = 0.18; if(packets.length < 14){ packets.push({ l: Math.floor(Math.random() * links2.length), t: 0, dir: Math.random() > 0.5 }); } }
+      for(var k = packets.length - 1; k >= 0; k--){ packets[k].t += dt * 0.9; if(packets[k].t >= 1){ packets.splice(k, 1); } }
+      proj(); draw();
+      raf = requestAnimationFrame(frame);
+    }
+    globe.start = function(){
+      size(); proj(); draw();
+      if(reduced || running){ return; }
+      running = true; last = performance.now(); raf = requestAnimationFrame(frame);
+    };
+    globe.stop = function(){ running = false; cancelAnimationFrame(raf); };
+    var art = document.getElementById('heroArt');
+    art.addEventListener('pointermove', function(e){
+      if(reduced){ return; }
+      var r = art.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 1.4;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * 0.9;
+    });
+    art.addEventListener('pointerleave', function(){ tx = 0; ty = 0; });
+    if(window.ResizeObserver){ new ResizeObserver(function(){ if(current && current.id === 'page-home'){ size(); proj(); draw(); } }).observe(cv); }
+    document.addEventListener('visibilitychange', function(){
+      if(document.hidden){ globe.stop(); } else if(current && current.id === 'page-home'){ globe.start(); }
+    });
+  })();
+
+  /* ---------- tilt, magnet, glow ---------- */
+  function bindTilt(el){
+    var max = parseFloat(el.dataset.tilt) || 8;
+    el.classList.add('tilt');
+    el.addEventListener('pointermove', function(e){
+      if(e.pointerType === 'touch' || reduced){ return; }
+      var r = el.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      el.style.setProperty('--rx', ((0.5 - py) * max * 2).toFixed(2) + 'deg');
+      el.style.setProperty('--ry', ((px - 0.5) * max * 2).toFixed(2) + 'deg');
+      el.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+      el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+    });
+    el.addEventListener('pointerleave', function(){ el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tilt]'), bindTilt);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-magnet]'), function(el){
+    el.addEventListener('pointermove', function(e){
+      if(e.pointerType === 'touch' || reduced){ return; }
+      var r = el.getBoundingClientRect();
+      el.style.setProperty('--tx', ((e.clientX - r.left - r.width / 2) * 0.18).toFixed(1) + 'px');
+      el.style.setProperty('--ty', ((e.clientY - r.top - r.height / 2) * 0.28).toFixed(1) + 'px');
+    });
+    el.addEventListener('pointerleave', function(){ el.style.setProperty('--tx', '0px'); el.style.setProperty('--ty', '0px'); });
+  });
+  var glow = document.getElementById('glow');
+  if(fine && !reduced){
+    var gx = 0, gy = 0, gp = false;
+    window.addEventListener('pointermove', function(e){
+      gx = e.clientX; gy = e.clientY; glow.classList.add('on');
+      if(!gp){ gp = true; requestAnimationFrame(function(){ glow.style.transform = 'translate(' + gx + 'px,' + gy + 'px)'; gp = false; }); }
+    });
+  }
+
+  /* ---------- OSI stack ---------- */
+  var layers = [
+    { n: 7, name: 'Application', note: 'The services that keep a network usable and visible.', items: ['DHCP', 'DNS', 'NTP', 'SNMP and syslog', 'REST APIs', 'Automation concepts'] },
+    { n: 6, name: 'Presentation', note: 'How data is protected and formatted on its way across.', items: ['Encryption concepts', 'VPN fundamentals', 'TLS basics'] },
+    { n: 5, name: 'Session', note: 'Who gets in to manage a device, and how.', items: ['SSH and console access', 'AAA concepts', 'Device hardening'] },
+    { n: 4, name: 'Transport', note: 'Getting conversations between hosts, and controlling them.', items: ['TCP and UDP behaviour', 'NAT and PAT', 'Port-based ACLs', 'QoS basics'] },
+    { n: 3, name: 'Network', note: 'Addressing and routing. Where most of my design work lives.', items: ['IPv4 and IPv6', 'Subnetting and VLSM', 'OSPF', 'Static routing', 'Inter-VLAN routing', 'First-hop redundancy'] },
+    { n: 2, name: 'Data link', note: 'Switching, segmentation and loop prevention.', items: ['VLANs and trunking', 'Spanning Tree', 'EtherChannel', 'Port security', 'CDP and LLDP'] },
+    { n: 1, name: 'Physical', note: 'Cables, links and radio. Every troubleshoot starts here.', items: ['Copper and fibre media', 'Cabling and interfaces', 'PoE', 'WLAN fundamentals'] }
+  ];
+  var stack = document.getElementById('stack');
+  var detail = document.getElementById('detail');
+  layers.forEach(function(L){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'layer'; b.dataset.n = L.n; b.style.setProperty('--i', L.n - 1);
+    b.innerHTML = '<span>' + L.name + '</span><small>L' + L.n + '</small>';
+    b.addEventListener('click', function(){ pick(L.n); });
+    b.addEventListener('focus', function(){ pick(L.n); });
+    b.addEventListener('pointerenter', function(e){ if(e.pointerType !== 'touch'){ pick(L.n); } });
+    stack.appendChild(b);
+  });
+  function pick(n){
+    var L = layers.filter(function(x){ return x.n === n; })[0];
+    Array.prototype.forEach.call(stack.children, function(b){ var v = +b.dataset.n; b.classList.toggle('on', v === n); b.style.setProperty('--x', v > n ? '40px' : '0px'); });
+    detail.innerHTML = '<span class="n pop">Layer ' + L.n + ' of 7</span><h3 class="pop">' + L.name + '</h3><p class="pop">' + L.note + '</p><div class="chips pop">' +
+      L.items.map(function(t){ return '<span class="chip">' + t + '</span>'; }).join('') + '</div>';
+  }
+  pick(3);
+
+  /* ---------- projects ---------- */
+  var flips = Array.prototype.slice.call(document.querySelectorAll('.flip'));
+  flips.forEach(function(f){
+    Array.prototype.forEach.call(f.querySelectorAll('.flipbtn'), function(btn){
+      btn.addEventListener('click', function(){
+        var on = f.classList.toggle('is-flipped');
+        Array.prototype.forEach.call(f.querySelectorAll('.flipbtn'), function(x){ x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      });
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.filter'), function(btn){
+    btn.addEventListener('click', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.filter'), function(x){ x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'); });
+      var key = btn.dataset.filter;
+      flips.forEach(function(f){
+        var ok = key === 'all' || f.dataset.tags.split(' ').indexOf(key) > -1;
+        f.classList.toggle('gone', !ok);
+        f.classList.remove('show'); void f.offsetWidth;
+        if(ok){ f.classList.add('show'); }
+      });
+    });
+  });
+
+  /* ---------- contact ---------- */
+  function copyText(text, onDone, onFail){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(onDone, onFail);
+    } else { onFail(); }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.copy'), function(btn){
+    btn.addEventListener('click', function(){
+      var el = document.getElementById(btn.dataset.copy);
+      var label = btn.textContent;
+      copyText(el.textContent, function(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = label; }, 1500); }, function(){
+        var rg = document.createRange(); rg.selectNodeContents(el); var s = window.getSelection(); s.removeAllRanges(); s.addRange(rg);
+        btn.textContent = 'Selected'; setTimeout(function(){ btn.textContent = label; }, 1500);
+      });
+    });
+  });
+  var status = document.getElementById('status');
+  document.getElementById('compose').addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = document.getElementById('f-name').value.trim();
+    var mail = document.getElementById('f-email').value.trim();
+    var msg = document.getElementById('f-msg');
+    if(!msg.value.trim()){ status.textContent = 'Write a short message first.'; msg.focus(); return; }
+    var text = 'Hi Shaibu,\n\n' + msg.value.trim() + '\n\n' + (name || '') + (mail ? ' (' + mail + ')' : '');
+    copyText(text, function(){ status.textContent = 'Copied. Paste it into an email to Shaibu.'; }, function(){
+      msg.value = text; msg.focus(); msg.select(); status.textContent = 'Press Ctrl+C or Cmd+C to copy, then paste into an email.';
+    });
+  });
+  var pingOut = document.getElementById('pingOut');
+  var pingBtn = document.getElementById('pingBtn');
+  pingBtn.addEventListener('click', function(){
+    pingBtn.disabled = true;
+    var lines = ['$ ping shaibu', '64 bytes from shaibu: icmp_seq=1 ttl=64 time=0.4 ms', '64 bytes from shaibu: icmp_seq=2 ttl=64 time=0.3 ms', '64 bytes from shaibu: icmp_seq=3 ttl=64 time=0.4 ms', '3 packets sent, 3 received, 0% loss. Send me a message.'];
+    pingOut.innerHTML = '';
+    lines.forEach(function(t, i){
+      setTimeout(function(){
+        var p = document.createElement('p'); p.className = i === 0 ? 'c' : 'o'; p.textContent = t;
+        if(i === 0){ p.style.color = 'var(--cyan)'; }
+        pingOut.appendChild(p);
+        if(i === lines.length - 1){ pingBtn.disabled = false; pingBtn.textContent = 'Run again'; }
+      }, reduced ? 0 : i * 520);
+    });
+  });
+
+  show(routeName(), true);
+})();
+</script>
+
+</body></html>
